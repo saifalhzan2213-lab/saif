@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التحقق من الشهادات التدريبية - النفط والغاز</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        body.ltr {
+            direction: ltr;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 40px;
+        }
+
+        h1 {
+            color: #1e3c72;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .lang-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #1e3c72;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .lang-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .search-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-title {
+            color: #1e3c72;
+            font-size: 22px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .qr-info {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .result-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .status-valid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-invalid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .cert-details {
+            display: grid;
+            gap: 25px;
+        }
+
+        .detail-row {
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            border-right: 4px solid #667eea;
+        }
+
+        .ltr .detail-row {
+            border-right: none;
+            border-left: 4px solid #667eea;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .search-section, .action-buttons, .lang-toggle {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="lang-toggle" onclick="toggleLanguage()">English</button>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">🛢️</div>
+            <h1 id="mainTitle">منصة التحقق من الشهادات التدريبية</h1>
+            <p class="subtitle" id="subtitle">قطاع النفط والغاز</p>
+        </div>
+
+        <div class="search-section">
+            <h2 class="search-title" id="searchTitle">التحقق من صحة الشهادة</h2>
+            <div class="input-group">
+                <input type="text" id="certNumber" placeholder="أدخل رقم الشهادة">
+                <button class="btn btn-primary" onclick="verifyCertificate()">
+                    <span id="btnVerify">تحقق الآن</span>
+                </button>
+            </div>
+            <div class="qr-info">
+                <p id="qrInfo">💡 يمكنك أيضاً مسح رمز QR الموجود على الشهادة للتحقق التلقائي</p>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div style="text-align: center;">
+                <div class="status-badge status-valid" id="statusBadge">
+                    <span id="statusText">✓ شهادة صالحة ومعتمدة</span>
+                </div>
+            </div>
+
+            <div class="cert-details">
+                <div class="detail-row">
+                    <div class="detail-label" id="labelCertNum">رقم الشهادة</div>
+                    <div class="detail-value" id="valueCertNum">-</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label" id="labelTraineeName">اسم المتدرب</div>
+                    <div class="detail-value" id="valueTraineeName">-</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label" id="labelCourseName">اسم الدورة التدريبية</div>
+                    <div class="detail-value" id="valueCourseName">-</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label" id="labelTrainingOrg">الجهة التدريبية</div>
+                    <div class="detail-value" id="valueTrainingOrg">-</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label" id="labelIssueDate">تاريخ الإصدار</div>
+                    <div class="detail-value" id="valueIssueDate">-</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label" id="labelExpiryDate">تاريخ الانتهاء</div>
+                    <div class="detail-value" id="valueExpiryDate">-</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label" id="labelDuration">مدة الدورة</div>
+                    <div class="detail-value" id="valueDuration">-</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label" id="labelInstructor">اسم المدرب</div>
+                    <div class="detail-value" id="valueInstructor">-</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="window.print()">
+                    <span id="btnPrint">🖨️ طباعة الشهادة</span>
+                </button>
+                <button class="btn btn-secondary" onclick="downloadPDF()">
+                    <span id="btnDownload">📄 حفظ كـ PDF</span>
+                </button>
+                <button class="btn btn-secondary" onclick="resetSearch()">
+                    <span id="btnNewSearch">🔍 بحث جديد</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'ar';
+
+        // نصوص متعددة اللغات
+        const translations = {
+            ar: {
+                mainTitle: 'منصة التحقق من الشهادات التدريبية',
+                subtitle: 'قطاع النفط والغاز',
+                searchTitle: 'التحقق من صحة الشهادة',
+                btnVerify: 'تحقق الآن',
+                qrInfo: '💡 يمكنك أيضاً مسح رمز QR الموجود على الشهادة للتحقق التلقائي',
+                statusText: '✓ شهادة صالحة ومعتمدة',
+                labelCertNum: 'رقم الشهادة',
+                labelTraineeName: 'اسم المتدرب',
+                labelCourseName: 'اسم الدورة التدريبية',
+                labelTrainingOrg: 'الجهة التدريبية',
+                labelIssueDate: 'تاريخ الإصدار',
+                labelExpiryDate: 'تاريخ الانتهاء',
+                labelDuration: 'مدة الدورة',
+                labelInstructor: 'اسم المدرب',
+                btnPrint: '🖨️ طباعة الشهادة',
+                btnDownload: '📄 حفظ كـ PDF',
+                btnNewSearch: '🔍 بحث جديد',
+                placeholderCert: 'أدخل رقم الشهادة',
+                errorEmpty: 'الرجاء إدخال رقم الشهادة',
+                errorNotFound: '❌ لم يتم العثور على الشهادة. الرجاء التحقق من الرقم المدخل.'
+            },
+            en: {
+                mainTitle: 'Training Certificate Verification Platform',
+                subtitle: 'Oil & Gas Sector',
+                searchTitle: 'Verify Certificate Authenticity',
+                btnVerify: 'Verify Now',
+                qrInfo: '💡 You can also scan the QR code on the certificate for automatic verification',
+                statusText: '✓ Valid & Certified',
+                labelCertNum: 'Certificate Number',
+                labelTraineeName: 'Trainee Name',
+                labelCourseName: 'Course Name',
+                labelTrainingOrg: 'Training Organization',
+                labelIssueDate: 'Issue Date',
+                labelExpiryDate: 'Expiry Date',
+                labelDuration: 'Course Duration',
+                labelInstructor: 'Instructor Name',
+                btnPrint: '🖨️ Print Certificate',
+                btnDownload: '📄 Save as PDF',
+                btnNewSearch: '🔍 New Search',
+                placeholderCert: 'Enter certificate number',
+                errorEmpty: 'Please enter certificate number',
+                errorNotFound: '❌ Certificate not found. Please check the entered number.'
+            }
+        };
+
+        // بيانات تجريبية للشهادات
+        const certificates = {
+            'PTC-2024-001': {
+                traineeName: 'أحمد محمد العلي',
+                courseName: 'السلامة في عمليات الحفر البحري',
+                trainingOrg: 'معهد التدريب النفطي المتقدم',
+                issueDate: '2024-01-15',
+                expiryDate: '2027-01-15',
+                duration: '120 ساعة تدريبية',
+                instructor: 'د. خالد السعيد'
+            },
+            'PTC-2024-002': {
+                traineeName: 'فاطمة حسن الزهراني',
+                courseName: 'إدارة المشاريع النفطية',
+                trainingOrg: 'أكاديمية الطاقة الدولية',
+                issueDate: '2024-02-20',
+                expiryDate: '2027-02-20',
+                duration: '80 ساعة تدريبية',
+                instructor: 'م. سارة الحربي'
+            },
+            'PTC-2024-003': {
+                traineeName: 'محمد عبدالله القحطاني',
+                courseName: 'تكرير النفط والبتروكيماويات',
+                trainingOrg: 'مركز التميز للتدريب النفطي',
+                issueDate: '2024-03-10',
+                expiryDate: '2027-03-10',
+                duration: '160 ساعة تدريبية',
+                instructor: 'د. عمر الشمري'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const body = document.body;
+            const html = document.documentElement;
+            const langBtn = document.querySelector('.lang-toggle');
+
+            if (currentLang === 'en') {
+                html.setAttribute('lang', 'en');
+                html.removeAttribute('dir');
+                body.classList.add('ltr');
+                langBtn.textContent = 'العربية';
+            } else {
+                html.setAttribute('lang', 'ar');
+                html.setAttribute('dir', 'rtl');
+                body.classList.remove('ltr');
+                langBtn.textContent = 'English';
+            }
+
+            updateTranslations();
+        }
+
+        function updateTranslations() {
+            const trans = translations[currentLang];
+            document.getElementById('mainTitle').textContent = trans.mainTitle;
+            document.getElementById('subtitle').textContent = trans.subtitle;
+            document.getElementById('searchTitle').textContent = trans.searchTitle;
+            document.getElementById('btnVerify').textContent = trans.btnVerify;
+            document.getElementById('qrInfo').textContent = trans.qrInfo;
+            document.getElementById('statusText').textContent = trans.statusText;
+            document.getElementById('labelCertNum').textContent = trans.labelCertNum;
+            document.getElementById('labelTraineeName').textContent = trans.labelTraineeName;
+            document.getElementById('labelCourseName').textContent = trans.labelCourseName;
+            document.getElementById('labelTrainingOrg').textContent = trans.labelTrainingOrg;
+            document.getElementById('labelIssueDate').textContent = trans.labelIssueDate;
+            document.getElementById('labelExpiryDate').textContent = trans.labelExpiryDate;
+            document.getElementById('labelDuration').textContent = trans.labelDuration;
+            document.getElementById('labelInstructor').textContent = trans.labelInstructor;
+            document.getElementById('btnPrint').textContent = trans.btnPrint;
+            document.getElementById('btnDownload').textContent = trans.btnDownload;
+            document.getElementById('btnNewSearch').textContent = trans.btnNewSearch;
+            document.getElementById('certNumber').placeholder = trans.placeholderCert;
+        }
+
+        function verifyCertificate() {
+            const certNum = document.getElementById('certNumber').value.trim();
+            const trans = translations[currentLang];
+
+            if (!certNum) {
+                alert(trans.errorEmpty);
+                return;
+            }
+
+            const cert = certificates[certNum];
+            
+            if (cert) {
+                displayCertificate(certNum, cert);
+            } else {
+                showError(trans.errorNotFound);
+            }
+        }
+
+        function displayCertificate(certNum, cert) {
+            document.getElementById('valueCertNum').textContent = certNum;
+            document.getElementById('valueTraineeName').textContent = cert.traineeName;
+            document.getElementById('valueCourseName').textContent = cert.courseName;
+            document.getElementById('valueTrainingOrg').textContent = cert.trainingOrg;
+            document.getElementById('valueIssueDate').textContent = cert.issueDate;
+            document.getElementById('valueExpiryDate').textContent = cert.expiryDate;
+            document.getElementById('valueDuration').textContent = cert.duration;
+            document.getElementById('valueInstructor').textContent = cert.instructor;
+
+            document.getElementById('resultSection').classList.add('active');
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            const resultSection = document.getElementById('resultSection');
+            resultSection.innerHTML = `<div class="error-message">${message}</div>`;
+            resultSection.classList.add('active');
+        }
+
+        function resetSearch() {
+            document.getElementById('certNumber').value = '';
+            document.getElementById('resultSection').classList.remove('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function downloadPDF() {
+            alert('سيتم تحميل الشهادة بصيغة PDF قريباً...');
+        }
+
+        // التحقق من رمز QR في الرابط
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const certNum = urlParams.get('cert');
+            const lang = urlParams.get('lang');
+
+            if (lang === 'en') {
+                toggleLanguage();
+            }
+
+            if (certNum) {
+                document.getElementById('certNumber').value = certNum;
+                verifyCertificate();
+            }
+        });
+
+        // Enter للبحث
+        document.getElementById('certNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyCertificate();
+            }
+        });
+    </script>
+</body>
+</html>
